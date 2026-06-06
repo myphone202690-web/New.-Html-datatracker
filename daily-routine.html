@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Daily Routine</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0a0f;--card:#111118;--border:#1e1e2e;
+    --accent:#00ff88;--accent2:#ff4466;--accent3:#ffcc00;
+    --text:#e8e8f0;--muted:#555570;--radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;padding:20px;
+    background-image:radial-gradient(ellipse at 20% 50%,rgba(0,255,136,.04) 0%,transparent 60%),
+    radial-gradient(ellipse at 80% 20%,rgba(255,68,102,.04) 0%,transparent 60%);}
+  h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;text-align:center;margin-bottom:6px;
+    background:linear-gradient(135deg,var(--accent),#00ccff);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .subtitle{text-align:center;color:var(--muted);font-family:'Space Mono',monospace;font-size:.75rem;margin-bottom:28px;letter-spacing:2px;text-transform:uppercase;}
+  .tabs{display:flex;gap:8px;margin-bottom:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px;flex-wrap:wrap;}
+  .tab{flex:1;padding:10px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .tab.active{background:var(--accent);color:#000;}
+  .section{display:none;}.section.active{display:block;}
+
+  .task-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .2s,transform .1s;}
+  .task-card:hover{border-color:var(--accent);transform:translateX(3px);}
+  .task-card.done{border-color:var(--accent);opacity:.7;}
+  .task-card.done .task-title{text-decoration:line-through;color:var(--muted);}
+  .task-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+  .task-card.done .task-check{background:var(--accent);border-color:var(--accent);color:#000;}
+  .task-info{flex:1;}.task-title{font-weight:700;font-size:1rem;margin-bottom:3px;}
+  .task-meta{font-size:.75rem;color:var(--muted);font-family:'Space Mono',monospace;}
+  .task-time{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--accent3);background:rgba(255,204,0,.1);padding:4px 8px;border-radius:6px;}
+  .add-task-form{background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);padding:18px;margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
+  .add-task-form input{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 14px;font-family:'Syne',sans-serif;font-size:.9rem;outline:none;}
+  .add-task-form input:focus{border-color:var(--accent);}
+
+  .timer-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 20px;text-align:center;margin-bottom:20px;}
+  .timer-task-name{font-size:1.1rem;color:var(--muted);margin-bottom:8px;min-height:1.5em;}
+  .timer-display{font-family:'Space Mono',monospace;font-size:clamp(3rem,15vw,5rem);font-weight:700;color:var(--accent);letter-spacing:4px;margin:16px 0;}
+  .timer-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .ring-wrap{position:relative;display:inline-block;margin:10px 0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--border);stroke-width:6;}
+  .ring-fill{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+  .ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+
+  .stats-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+  .stat-box{flex:1;min-width:80px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;}
+  .stat-num{font-size:1.8rem;font-weight:800;font-family:'Space Mono',monospace;color:var(--accent);}
+  .stat-label{font-size:.7rem;color:var(--muted);margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+  .progress-bar-outer{height:6px;background:var(--border);border-radius:3px;margin-top:20px;overflow:hidden;}
+  .progress-bar-inner{height:100%;background:var(--accent);border-radius:3px;transition:width .5s ease;}
+
+  .yn-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 20px;margin-bottom:16px;text-align:center;}
+  .yn-question{font-size:1.1rem;font-weight:700;margin-bottom:18px;}
+  .yn-buttons{display:flex;gap:14px;justify-content:center;margin-bottom:18px;}
+  .yn-btn{width:80px;height:80px;border-radius:50%;border:2px solid var(--border);background:transparent;font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:all .2s;color:var(--text);}
+  .yn-btn.no-btn:hover{background:rgba(0,255,136,.15);border-color:var(--accent);color:var(--accent);}
+  .yn-btn.yes-btn:hover{background:rgba(255,68,102,.15);border-color:var(--accent2);color:var(--accent2);}
+  .yn-btn.selected-no{background:var(--accent);border-color:var(--accent);color:#000;}
+  .yn-btn.selected-yes{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+  .streak-bar{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+  .streak-dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--border);}
+  .streak-dot.clean{background:var(--accent);border-color:var(--accent);}
+  .streak-dot.relapse{background:var(--accent2);border-color:var(--accent2);}
+
+  .lesson-card{background:linear-gradient(135deg,rgba(0,255,136,.05),rgba(0,204,255,.05));border:1px solid rgba(0,255,136,.2);border-radius:var(--radius);padding:24px 20px;margin-bottom:16px;}
+  .lesson-day{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;}
+  .lesson-quote{font-size:1.3rem;font-weight:800;color:var(--accent);margin-bottom:12px;font-style:italic;}
+  .lesson-text{font-size:1rem;line-height:1.7;}
+
+  .btn{padding:12px 22px;border-radius:10px;border:none;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;}
+  .btn-primary{background:var(--accent);color:#000;}
+  .btn-primary:hover{background:#00cc70;transform:translateY(-1px);}
+  .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-sm{padding:8px 14px;font-size:.8rem;}
+
+  .cloud-status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;margin-bottom:16px;font-family:'Space Mono',monospace;font-size:.75rem;}
+  .cloud-status.syncing{background:rgba(255,204,0,.1);color:var(--accent3);}
+  .cloud-status.synced{background:rgba(0,255,136,.1);color:var(--accent);}
+  .cloud-status.error{background:rgba(255,68,102,.1);color:var(--accent2);}
+
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 22px;max-width:380px;width:100%;text-align:center;}
+  .modal h3{font-size:1.4rem;margin-bottom:12px;}
+  .modal p{color:var(--muted);line-height:1.6;margin-bottom:20px;}
+  .modal .emoji{font-size:3rem;margin-bottom:10px;}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .pulsing{animation:pulse 1s infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spinning{display:inline-block;animation:spin .8s linear infinite;}
+  .section-label{font-size:.75rem;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<h1>My Daily Routine</h1>
+<p class="subtitle" id="dateDisplay">Loading...</p>
+
+<div id="cloudStatus" class="cloud-status syncing"><span class="spinning">⟳</span> Cloud se connect ho raha hai...</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('tasks',this)">✅ Tasks</button>
+  <button class="tab" onclick="switchTab('timer',this)">⏱ Timer</button>
+  <button class="tab" onclick="switchTab('tracker',this)">🧠 Tracker</button>
+  <button class="tab" onclick="switchTab('lesson',this)">📖 Lesson</button>
+</div>
+
+<!-- TASKS -->
+<div id="tab-tasks" class="section active">
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="doneCount">0</div><div class="stat-label">Done</div></div>
+    <div class="stat-box"><div class="stat-num" id="totalCount">0</div><div class="stat-label">Total</div></div>
+    <div class="stat-box"><div class="stat-num" id="pctCount">0%</div><div class="stat-label">Progress</div></div>
+  </div>
+  <div class="progress-bar-outer"><div class="progress-bar-inner" id="mainProgress" style="width:0%"></div></div>
+  <br>
+  <div id="taskList"></div>
+  <div class="add-task-form">
+    <input type="text" id="newTaskName" placeholder="Naya task..." />
+    <input type="number" id="newTaskMins" placeholder="Minutes" min="1" max="180" style="max-width:90px"/>
+    <button class="btn btn-primary" onclick="addTask()">+ Add</button>
+  </div>
+</div>
+
+<!-- TIMER -->
+<div id="tab-timer" class="section">
+  <div class="timer-section">
+    <div class="timer-task-name" id="timerTaskName">Neeche se task select karo</div>
+    <div class="ring-wrap">
+      <svg width="180" height="180" viewBox="0 0 180 180">
+        <circle class="ring-bg" cx="90" cy="90" r="80"/>
+        <circle class="ring-fill" id="ringFill" cx="90" cy="90" r="80" stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+      </svg>
+      <div class="ring-center"><div class="timer-display" id="timerDisplay">00:00</div></div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-primary" onclick="startTimer()">▶ Start</button>
+      <button class="btn btn-outline" onclick="pauseTimer()">⏸ Pause</button>
+      <button class="btn btn-outline" onclick="resetTimer()">↺ Reset</button>
+    </div>
+  </div>
+  <div class="section-label">Task Select Karo</div>
+  <div id="timerTaskList"></div>
+</div>
+
+<!-- TRACKER -->
+<div id="tab-tracker" class="section">
+  <div class="yn-card">
+    <div class="yn-question">Aaj masturbation ki?</div>
+    <div class="yn-buttons">
+      <button class="yn-btn no-btn" id="btnNo" onclick="logToday(false)">NO ✊</button>
+      <button class="yn-btn yes-btn" id="btnYes" onclick="logToday(true)">YES</button>
+    </div>
+    <div id="todayStatus" style="font-family:'Space Mono',monospace;font-size:.8rem;color:var(--muted);"></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="currentStreak">0</div><div class="stat-label">Streak 🔥</div></div>
+    <div class="stat-box"><div class="stat-num" id="bestStreak">0</div><div class="stat-label">Best</div></div>
+    <div class="stat-box"><div class="stat-num" id="cleanDays">0</div><div class="stat-label">Clean</div></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;">
+    <div class="section-label">Last 30 Days</div>
+    <div class="streak-bar" id="streakBar"></div>
+  </div>
+</div>
+
+<!-- LESSON -->
+<div id="tab-lesson" class="section">
+  <div class="lesson-card">
+    <div class="lesson-day" id="lessonDay">Day 1</div>
+    <div class="lesson-quote" id="lessonQuote"></div>
+    <div class="lesson-text" id="lessonText"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-primary" onclick="changeLesson(1)">Next →</button>
+    <button class="btn btn-outline" onclick="changeLesson(-1)">← Prev</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="doneModal">
+  <div class="modal">
+    <div class="emoji">🎉</div>
+    <h3>Task Complete!</h3>
+    <p id="modalMsg"></p>
+    <button class="btn btn-primary" onclick="document.getElementById('doneModal').classList.remove('open');renderTimerTasks()">Continue →</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+//  JSONBIN CONFIG
+// ══════════════════════════════
+const BIN_ID    = '6a23b4a0f5f4af5e29c15208';
+const MASTER_KEY = '$2a$10$lCsSiWJP2jBNY.tghJ7yG.DYzZMqvVNFgAamUXl3LFhJ5PQBl9Yq.';
+const BASE_URL  = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+
+// ══════════════════════════════
+//  DEFAULT DATA
+// ══════════════════════════════
+const DEFAULT_DATA = {
+  tasks: [
+    {id:1,name:"Morning Prayer / Fajr",mins:10,done:false},
+    {id:2,name:"Exercise / Workout",mins:20,done:false},
+    {id:3,name:"Breakfast",mins:15,done:false},
+    {id:4,name:"Study / Reading",mins:45,done:false},
+    {id:5,name:"Evening Walk",mins:20,done:false},
+    {id:6,name:"Review Day & Plan Tomorrow",mins:10,done:false}
+  ],
+  lessons: [
+    {quote:"Your urges are not you.",text:"When an urge comes, it is just a brain signal — not a command. You are the master of your mind. Watch the urge like a cloud passing in the sky. It will pass in 3–5 minutes if you don't feed it. Get up, drink water, do 10 pushups right now."},
+    {quote:"Discipline is self-love.",text:"Every time you say NO to masturbation, you are saying YES to yourself. You are telling your brain: I respect myself. I have goals. I am not a slave to my impulses. This is one of the most powerful acts of self-love."},
+    {quote:"Your brain is rewiring.",text:"After 2 weeks clean, your dopamine receptors begin to heal. You will notice more motivation, better sleep, and sharper focus. The fog will lift. Stay strong — the best feeling is coming to you as a natural reward."},
+    {quote:"Boredom is the enemy.",text:"Most relapses happen when you are bored, alone, or on your phone at night. Your defense: keep your schedule full. When you feel idle, immediately open this app and start a task or timer. Movement beats urge every time."},
+    {quote:"One day at a time.",text:"Don't think about forever. Just today. Can you stay clean today? Yes. Tomorrow, ask again. This is how streaks of 30, 60, 90 days are built — one single day at a time. You are already winning."},
+    {quote:"Real confidence comes from within.",text:"Pornography and masturbation create a fake sense of intimacy that makes you avoid real connections. As you quit, you will feel more social, more confident, and more attractive to others. Real life becomes more interesting than a screen."},
+    {quote:"The urge is a liar.",text:"Your brain tells you: 'Just this once, then I'll stop.' This is a lie. The brain wants dopamine and will say anything. Recognize this pattern. Say out loud: 'This is my addicted brain talking — not me.' Then do something physical immediately."},
+    {quote:"Track your streak like a trophy.",text:"Every dot on your tracker is proof of your strength. Look at your streak bar every day. Protect those green dots. A single relapse sets you back — but it is NOT the end. Reset, learn, continue. Progress is never linear."},
+    {quote:"Sleep clean, wake powerful.",text:"Night time is the hardest. Put your phone across the room before sleeping. If you must use it, keep this app open. Pray, read, or write in a journal. Your subconscious mind rebuilds itself during clean sleep."},
+    {quote:"Your future self is watching.",text:"Imagine your future self — confident, successful, respected. That version of you made a decision today: he chose discipline over instant pleasure. You are building that man right now, with every choice you make today."},
+    {quote:"Energy follows action.",text:"Masturbation drains your life force energy. Athletes, scholars, and great men throughout history practiced retention of energy. When you stop wasting it, this energy transforms into creativity, ambition, and physical power. Use it."},
+    {quote:"Accountability is your weapon.",text:"Tell someone you trust about your goal. Shame and secrecy are what addiction thrives on. Bring your goal into the light. You become stronger when you are honest about what you are fighting."},
+    {quote:"Urges peak and crash like waves.",text:"An urge never stays at maximum intensity forever. It rises, peaks around 10 minutes, then falls. Your job is simple: survive the peak. Go for a walk. Call someone. Do breathing exercises. The wave will crash."},
+    {quote:"You are not broken.",text:"Millions of men are fighting the same battle. You are not weak or dirty for having this struggle. You are brave for choosing to fight it. This is a neurological challenge, not a moral failure. Rewire your brain with patience."},
+    {quote:"Protect your morning.",text:"The first 30 minutes after waking set the tone for your whole day. No phone, no YouTube, no social media. Pray, exercise, drink water, and open this app to mark your routine. A strong morning creates a strong day."},
+    {quote:"Replace, don't just remove.",text:"You cannot just remove a habit — you must replace it. When urge comes: exercise, cold shower, call a friend, read Quran, go outside. Build a list of 5 replacement actions and memorize them. Your brain needs a new pattern."},
+    {quote:"Cold water is your friend.",text:"When an urge hits, splash cold water on your face immediately. Take a cold shower if needed. Cold water activates your prefrontal cortex — the rational part of your brain — and instantly reduces the intensity of urges."},
+    {quote:"Success leaves clues.",text:"Study men who have quit PMO and transformed their lives. Their stories are everywhere online. These men were where you are now. They made it. Not because they were special — but because they refused to quit on themselves."},
+    {quote:"Fear the relapse cost.",text:"A relapse doesn't just reset your counter. It floods your brain with shame, kills your motivation for days, and reinforces the neural pathway. The cost is enormous. Remember this BEFORE you act — not after."},
+    {quote:"Gratitude kills cravings.",text:"When urge strikes, list 5 things you are grateful for out loud. Gratitude activates a different part of the brain than craving. It is impossible to feel both simultaneously. Use this as a mental circuit breaker."},
+    {quote:"Your worth is not your streak.",text:"If you relapse, your value as a person does not decrease. Pick yourself up, dust off, and restart. The goal is not a perfect record — it is a life of increasing control and self-mastery. Every restart is progress."},
+    {quote:"Fitness and NoFap are brothers.",text:"Physical exercise dramatically reduces urges by burning excess energy and releasing healthy dopamine. Men who exercise regularly find NoFap 3x easier. Build your workout habit here and watch both improve together."},
+    {quote:"Time is your greatest asset.",text:"The average person spends 1–2 hours a day in this habit. In 30 days, that is 30–60 hours. In a year, that is weeks of your life. What could you learn, build, or achieve with that time? This app is the beginning."},
+    {quote:"Real pleasure requires discipline.",text:"The most satisfying pleasures in life — achievement, deep love, mastery of a skill — require discipline and delay of gratification. Train your ability to wait for greater rewards. NoFap is your training ground."},
+    {quote:"Allah sees you in private.",text:"You are never truly alone. The moments when no one else sees — that is when your character is built. Choose what you would be proud of before Allah. Your private actions become your public character over time."},
+    {quote:"Every day clean is a victory.",text:"Celebrate every single clean day. Say to yourself: 'I did it today. I kept my promise to myself.' This small acknowledgment builds massive self-trust over time."},
+    {quote:"Your eyes are doors.",text:"Guard what you look at. Avoid triggering content online. Use content filters. Unfollow accounts that trigger you. Your eyes feed your brain — protect the input and the output becomes easier to control."},
+    {quote:"Build, don't just resist.",text:"The goal is not just to resist masturbation — it is to build the life that makes you not want it. Meaningful work, real friendships, physical health, spiritual connection. Build these and the addiction loses its power naturally."},
+    {quote:"The 3-second rule.",text:"When an urge comes, you have exactly 3 seconds to make a decision before your rational mind is bypassed. In those 3 seconds, stand up. That single physical act breaks the trance. Stand up, move, act. Always."},
+    {quote:"You are writing your story.",text:"Every choice you make today is a sentence in the story of your life. What do you want that story to say? That you overcame? That you built something? Write the story you are proud of."}
+  ],
+  tracker: {},
+  lessonIndex: 0,
+  lastResetDate: ""
+};
+
+// ══════════════════════════════
+//  STATE
+// ══════════════════════════════
+let appData = null;
+let saveTimer = null;
+
+function setStatus(type, msg) {
+  const el = document.getElementById('cloudStatus');
+  el.className = 'cloud-status ' + type;
+  el.innerHTML = (type==='syncing' ? '<span class="spinning">⟳</span> ' : type==='synced' ? '☁️ ' : '⚠️ ') + msg;
+}
+
+// ══════════════════════════════
+//  JSONBIN API
+// ══════════════════════════════
+async function loadFromCloud() {
+  try {
+    setStatus('syncing', 'Data load ho raha hai...');
+    const res = await fetch(BASE_URL + '/latest', {
+      headers: { 'X-Master-Key': MASTER_KEY }
+    });
+    if (!res.ok) throw new Error('Load failed');
+    const json = await res.json();
+    appData = json.record;
+    // merge missing keys
+    if (!appData.tasks)       appData.tasks = JSON.parse(JSON.stringify(DEFAULT_DATA.tasks));
+    if (!appData.lessons)     appData.lessons = JSON.parse(JSON.stringify(DEFAULT_DATA.lessons));
+    if (!appData.tracker)     appData.tracker = {};
+    if (appData.lessonIndex === undefined) appData.lessonIndex = 0;
+    if (!appData.lastResetDate) appData.lastResetDate = '';
+    dailyReset();
+    renderAll();
+    setStatus('synced', 'Cloud se sync ho gaya ✓');
+  } catch(e) {
+    // fallback to localStorage
+    const local = localStorage.getItem('routineBackup');
+    appData = local ? JSON.parse(local) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+    dailyReset();
+    renderAll();
+    setStatus('error', 'Cloud error — local data use ho raha hai');
+  }
+}
+
+async function saveToCloud() {
+  if (!appData) return;
+  // also save locally as backup
+  localStorage.setItem('routineBackup', JSON.stringify(appData));
+  try {
+    setStatus('syncing', 'Save ho raha hai...');
+    const res = await fetch(BASE_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': MASTER_KEY
+      },
+      body: JSON.stringify(appData)
+    });
+    if (!res.ok) throw new Error('Save failed');
+    setStatus('synced', 'Cloud par save ho gaya ✓');
+  } catch(e) {
+    setStatus('error', 'Cloud save fail — local backup rakha hai');
+  }
+}
+
+// debounced save — 1.5s baad save karo
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToCloud, 1500);
+}
+
+// ══════════════════════════════
+//  HELPERS
+// ══════════════════════════════
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+
+function dailyReset() {
+  const today = todayKey();
+  if (appData.lastResetDate !== today) {
+    appData.tasks = appData.tasks.map(t => ({...t, done: false}));
+    appData.lastResetDate = today;
+  }
+}
+
+function renderAll() {
+  renderTasks();
+  renderTimerTasks();
+  renderTracker();
+  renderLesson();
+}
+
+// ══════════════════════════════
+//  TABS
+// ══════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════
+//  TASKS
+// ══════════════════════════════
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  appData.tasks.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'task-card' + (t.done ? ' done' : '');
+    div.onclick = () => toggleTask(i);
+    div.innerHTML = `
+      <div class="task-check">${t.done ? '✓' : ''}</div>
+      <div class="task-info">
+        <div class="task-title">${t.name}</div>
+        <div class="task-meta">Tap to mark complete</div>
+      </div>
+      <div class="task-time">${t.mins} min</div>`;
+    list.appendChild(div);
+  });
+  updateStats();
+}
+
+function toggleTask(i) {
+  appData.tasks[i].done = !appData.tasks[i].done;
+  renderTasks(); renderTimerTasks();
+  scheduleSave();
+}
+
+function updateStats() {
+  const done  = appData.tasks.filter(t => t.done).length;
+  const total = appData.tasks.length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById('doneCount').textContent  = done;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('pctCount').textContent   = pct + '%';
+  document.getElementById('mainProgress').style.width = pct + '%';
+}
+
+function addTask() {
+  const name = document.getElementById('newTaskName').value.trim();
+  const mins = parseInt(document.getElementById('newTaskMins').value) || 15;
+  if (!name) return;
+  appData.tasks.push({id: Date.now(), name, mins, done: false});
+  renderTasks(); renderTimerTasks();
+  scheduleSave();
+  document.getElementById('newTaskName').value = '';
+  document.getElementById('newTaskMins').value = '';
+}
+
+// ══════════════════════════════
+//  TIMER
+// ══════════════════════════════
+let timerInterval=null, timerSecs=0, timerTotal=0, timerRunning=false, selIdx=null;
+
+function renderTimerTasks() {
+  const list = document.getElementById('timerTaskList');
+  list.innerHTML = '';
+  appData.tasks.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'task-card' + (t.done ? ' done' : '');
+    div.onclick = () => selectTimerTask(i);
+    if (selIdx === i) div.style.borderColor = 'var(--accent3)';
+    div.innerHTML = `
+      <div class="task-check" style="background:${selIdx===i?'var(--accent3)':'transparent'};border-color:${selIdx===i?'var(--accent3)':'var(--muted)'};">${selIdx===i?'▶':''}</div>
+      <div class="task-info"><div class="task-title">${t.name}</div></div>
+      <div class="task-time">${t.mins} min</div>`;
+    list.appendChild(div);
+  });
+}
+
+function selectTimerTask(i) {
+  pauseTimer(); selIdx = i;
+  timerSecs = appData.tasks[i].mins * 60;
+  timerTotal = timerSecs;
+  document.getElementById('timerTaskName').textContent = appData.tasks[i].name;
+  updateTimerDisplay(); renderTimerTasks();
+}
+
+function startTimer() {
+  if (selIdx===null){alert('Pehle task select karo!');return;}
+  if (timerRunning) return;
+  if (timerSecs<=0){timerSecs=appData.tasks[selIdx].mins*60;timerTotal=timerSecs;}
+  timerRunning = true;
+  document.getElementById('timerTaskName').classList.add('pulsing');
+  timerInterval = setInterval(() => {
+    timerSecs--;
+    updateTimerDisplay();
+    if (timerSecs <= 0) {
+      clearInterval(timerInterval); timerRunning = false;
+      document.getElementById('timerTaskName').classList.remove('pulsing');
+      timerDone();
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval); timerRunning = false;
+  document.getElementById('timerTaskName').classList.remove('pulsing');
+}
+
+function resetTimer() {
+  pauseTimer();
+  timerSecs = selIdx!==null ? appData.tasks[selIdx].mins*60 : 0;
+  timerTotal = timerSecs;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSecs/60)).padStart(2,'0');
+  const s = String(timerSecs%60).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = m+':'+s;
+  const offset = timerTotal>0 ? 502.65*(1-timerSecs/timerTotal) : 502.65;
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+  const near = timerSecs < 60;
+  document.getElementById('ringFill').style.stroke = near ? 'var(--accent2)' : 'var(--accent)';
+  document.getElementById('timerDisplay').style.color = near ? 'var(--accent2)' : 'var(--accent)';
+}
+
+function timerDone() {
+  if (selIdx!==null) {
+    document.getElementById('modalMsg').textContent = '"'+appData.tasks[selIdx].name+'" complete!';
+    document.getElementById('doneModal').classList.add('open');
+    appData.tasks[selIdx].done = true;
+    renderTasks(); scheduleSave();
+  }
+}
+
+// ══════════════════════════════
+//  TRACKER
+// ══════════════════════════════
+function logToday(didIt) {
+  appData.tracker[todayKey()] = didIt;
+  renderTracker();
+  scheduleSave();
+}
+
+function renderTracker() {
+  const today = todayKey();
+  const val   = appData.tracker[today];
+  const statusEl = document.getElementById('todayStatus');
+  document.getElementById('btnNo').className  = 'yn-btn no-btn'  + (val===false ? ' selected-no'  : '');
+  document.getElementById('btnYes').className = 'yn-btn yes-btn' + (val===true  ? ' selected-yes' : '');
+  if      (val===false){statusEl.textContent='✅ Aaj Clean! Zabardast!';statusEl.style.color='var(--accent)';}
+  else if (val===true) {statusEl.textContent='Relapsed. Kal naya din — reset karo!';statusEl.style.color='var(--accent2)';}
+  else                 {statusEl.textContent='Abhi tak log nahi kiya.';statusEl.style.color='var(--muted)';}
+
+  let streak=0, best=0, clean=0, temp=0;
+  const check = new Date();
+  for (let i=0;i<365;i++) {
+    const k = check.toISOString().split('T')[0];
+    if      (appData.tracker[k]===false) streak++;
+    else if (appData.tracker[k]===true)  break;
+    else if (i>0)                         break;
+    check.setDate(check.getDate()-1);
+  }
+  Object.keys(appData.tracker).sort().forEach(k => {
+    if (appData.tracker[k]===false){temp++;clean++;if(temp>best)best=temp;}
+    else temp=0;
+  });
+  document.getElementById('currentStreak').textContent = streak;
+  document.getElementById('bestStreak').textContent    = best;
+  document.getElementById('cleanDays').textContent     = clean;
+
+  const bar = document.getElementById('streakBar');
+  bar.innerHTML = '';
+  for (let i=29;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const k = d.toISOString().split('T')[0];
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot'+(appData.tracker[k]===false?' clean':appData.tracker[k]===true?' relapse':'');
+    dot.title = k;
+    bar.appendChild(dot);
+  }
+}
+
+// ══════════════════════════════
+//  LESSON
+// ══════════════════════════════
+function renderLesson() {
+  const idx = appData.lessonIndex % appData.lessons.length;
+  const l   = appData.lessons[idx];
+  document.getElementById('lessonDay').textContent   = 'Day '+(idx+1)+' of '+appData.lessons.length;
+  document.getElementById('lessonQuote').textContent = '"'+l.quote+'"';
+  document.getElementById('lessonText').textContent  = l.text;
+}
+
+function changeLesson(dir) {
+  appData.lessonIndex = (appData.lessonIndex+dir+appData.lessons.length) % appData.lessons.length;
+  renderLesson(); scheduleSave();
+}
+
+// ══════════════════════════════
+//  BOOT
+// ══════════════════════════════
+document.getElementById('dateDisplay').textContent =
+  new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+loadFromCloud();
+</script>
+</body>
+</html>
